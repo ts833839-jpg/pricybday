@@ -1,12 +1,13 @@
 import { useMemo } from "react";
 import { motion } from "framer-motion";
 import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
-import { Heart, Stars, Video, Sparkles, Camera } from "lucide-react";
+import { Heart, Stars, Video, Sparkles, Download } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getYouTubeEmbedUrl } from "@/lib/utils";
 import { useTranslation } from "@/i18n";
 import { getBigWishes } from "@/features/core/store/SuperPersonalizedLogic";
 import { getTemplateEmojiKit } from "@/config/emojiKits";
+import { openPrintableLetter } from "@/utils/letterPdf";
 
 import { isRealImageUrl, normalizeImageUrl, isValidVideoUrl } from "@/utils/mediaUtils";
 
@@ -14,7 +15,7 @@ export const FinalSurprise = () => {
     const { config } = useBirthdayStore();
     const { isHindi, isBengali, isFrench, language } = useTranslation();
     const isMobile = useIsMobile();
-    const allMemories = config.specialMemories || [];
+    const allMemories = useMemo(() => config.specialMemories || [], [config.specialMemories]);
     const memories = useMemo(() => {
         return allMemories
             .map(m => ({
@@ -23,7 +24,7 @@ export const FinalSurprise = () => {
             }))
             .filter(m => m.text && (isRealImageUrl(m.image) || !m.image));
     }, [allMemories]);
-    const hasRealMemories = memories.length > 0 && memories.some(m => isRealImageUrl(m.image));
+    const hasMemories = memories.length > 0;
     const primaryColor = config.favoriteColor || "#ff0080";
     const isValidVideo = isValidVideoUrl(config.finalVideoUrl);
     const finalVideoEmbed = isValidVideo && config.finalVideoUrl ? getYouTubeEmbedUrl(config.finalVideoUrl) : "";
@@ -33,32 +34,39 @@ export const FinalSurprise = () => {
     const hasValidVideo = Boolean(isValidVideo && finalVideoSrc);
 
     const bigWishes = useMemo(
-        () =>
-            getBigWishes(
+        () => config.birthdayWishes?.length
+            ? config.birthdayWishes.map((wish) => ({ emoji: "💜", wish }))
+            : getBigWishes(
                 config.name || (isFrench ? "Toi" : isBengali ? "প্রিয়" : isHindi ? "प्रिय" : "You"),
                 config.relationship || "partner",
                 config.gender || "female",
                 config.interests || [],
                 language
             ),
-        [config.name, config.relationship, config.gender, config.interests, language, isFrench, isBengali, isHindi]
+        [config.birthdayWishes, config.name, config.relationship, config.gender, config.interests, language, isFrench, isBengali, isHindi]
     );
     const emojiKit = useMemo(() => getTemplateEmojiKit(config), [config]);
+    const handleDownloadLetter = () => {
+        const opened = openPrintableLetter(
+            config.letterTitle || `A Letter for ${config.name}`,
+            config.letterOverride || "",
+            config.senderName || ""
+        );
+        if (!opened) {
+            window.alert("Please allow pop-ups for this site, then choose “Save as PDF” in the print dialog.");
+        }
+    };
 
     return (<section className="relative z-20 py-32 px-4 overflow-hidden" aria-label="Final Surprise and Memories">
       <div className="max-w-6xl mx-auto">
-        {hasRealMemories && (<>
+        {hasMemories && (<>
           <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-center mb-20">
             <h2 className="font-display text-5xl md:text-8xl font-black mb-6 bg-gradient-to-r from-primary via-white to-accent bg-clip-text text-transparent">
-              {isFrench ? "Nos Souvenirs Spéciaux 🏞️" : isBengali ? "আমাদের বিশেষ স্মৃতিগুলো 🏞️" : isHindi ? "हमारी खास यादें 🏞️" : "Our Special Memories 🏞️"}
+              {isFrench ? "Notre histoire" : isBengali ? "আমাদের গল্প" : isHindi ? "हमारी कहानी" : "Our story, from 6th standard to now"}
             </h2>
-            <p className="text-xl md:text-2xl text-foreground/60 max-w-2xl mx-auto italic">
-              {isFrench ? "« Un voyage de mille lieues commence par un premier pas, mais ce sont les moments partagés qui lui donnent tout son sens. »" : isBengali ? "“হাজার মাইলের যাত্রা একটি পদক্ষেপ দিয়ে শুরু হয়, কিন্তু সুন্দর স্মৃতিগুলোই এই যাত্রাকে সার্থক করে তোলে।”" : isHindi ? "“हजारों मीलों का सफर एक कदम से शुरू होता है, लेकिन वे खूबसूरत लम्हें ही हैं जो इस सफर को यादगार बनाते हैं।”" : "\"A journey of a thousand miles begins with a single step, but it's the moments we share that make it worth traveling.\""}
-            </p>
           </motion.div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-32">
-            {memories.map((memory, i) => (<motion.div key={i} initial={{ opacity: 0, y: 50, rotate: i % 2 === 0 ? -2 : 2 }} whileInView={{ opacity: 1, y: 0, rotate: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.2 }} whileHover={!isMobile ? { scale: 1.05, y: -10, rotate: i % 2 === 0 ? 2 : -2 } : undefined} className="group relative aspect-[4/5] bg-white/5 border border-white/10 p-4 rounded-3xl backdrop-blur-sm sm:backdrop-blur-md overflow-hidden shadow-2xl">
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity"/>
+            {memories.map((memory, i) => (<motion.div key={i} initial={{ opacity: 0, y: 50, rotate: i % 2 === 0 ? -2 : 2 }} whileInView={{ opacity: 1, y: 0, rotate: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.2 }} whileHover={!isMobile ? { scale: 1.03, y: -6 } : undefined} className={`group relative ${memory.image ? "aspect-[4/5]" : "min-h-64"} bg-white/5 border border-white/10 p-4 rounded-3xl backdrop-blur-sm sm:backdrop-blur-md overflow-hidden shadow-2xl`}>
                 {memory.image ? (
                   <img
                     src={memory.image}
@@ -77,11 +85,10 @@ export const FinalSurprise = () => {
                     }}
                     className="w-full h-full object-cover rounded-2xl grayscale group-hover:grayscale-0 transition-all duration-700"
                   />
-                ) : (<div className="w-full h-full flex items-center justify-center bg-white/5 rounded-2xl">
-                    <Camera size={48} className="text-white/10"/>
-                  </div>)}
-                <div className="absolute bottom-8 left-8 right-8">
-                  <p className="text-xl md:text-2xl font-display font-bold text-white drop-shadow-lg leading-tight">
+                ) : null}
+                {memory.image && <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity"/>}
+                <div className={memory.image ? "absolute bottom-8 left-8 right-8" : "relative flex min-h-56 items-center"}>
+                  <p className={`font-display font-semibold text-white leading-relaxed ${memory.image ? "text-xl md:text-2xl drop-shadow-lg" : "text-base sm:text-lg"}`}>
                     {memory.text}
                   </p>
                 </div>
@@ -139,14 +146,15 @@ export const FinalSurprise = () => {
             <Heart size={80} fill={primaryColor} className="text-primary drop-shadow-[0_0_30px_var(--color-primary)]"/>
           </motion.div>
           <div className="space-y-6">
-            <h2 className="font-display text-4xl md:text-7xl font-black tracking-tight leading-tight">
-              {isFrench ? "J'espère que cette journée a été " : isBengali ? "আশা করি এটি আপনার দিনটিকে " : isHindi ? "उम्मीद है यह आपके दिन को " : "I Hope This Made Your "} <br />
-              <span style={{ color: primaryColor }} className="animate-pulse">{isFrench ? "aussi spéciale et merveilleuse que vous l'êtes" : isBengali ? "আপনার মতোই সুন্দর ও বিশেষ করে তুলবে" : isHindi ? "उतना ही खास बनाएगा जितने आप हैं" : "Day As Special As You Are"}</span>
+            <h2 className="font-display text-4xl md:text-7xl font-black tracking-tight leading-tight" style={{ color: primaryColor }}>
+              {config.birthdayClosingMessage || (isFrench ? "Joyeux anniversaire" : isBengali ? "শুভ জন্মদিন" : isHindi ? "जन्मदिन मुबारक" : `Happy Birthday, ${config.name}.`)}
             </h2>
-            <p className="text-xl md:text-3xl font-light text-foreground/60 max-w-3xl mx-auto leading-relaxed">
-              {isFrench ? "Chaque pixel, chaque animation et chaque mot a été conçu avec tout notre amour." : isBengali ? "প্রতিটি পিক্সেল, প্রতিটি অ্যানিমেশন এবং প্রতিটি শব্দ শুধু নিখাদ ভালোবাসা দিয়ে তৈরি।" : isHindi ? "हर एक पिक्सेल, हर एनिमेशन और हर शब्द सिर्फ और सिर्फ प्यार से सजाया गया है।" : "Every pixel, every animation, and every word was crafted with love."} <br />
-              {isFrench ? `Encore une fois, très Joyeux Anniversaire, ${config.name}. ✨` : isBengali ? `আরও একবার জন্মদিনের অফুরন্ত শুভেচ্ছা, ${config.name}। ✨` : isHindi ? `एक बार फिर जन्मदिन की ढेर सारी शुभकामनाएं, ${config.name}। ✨` : `Happy Birthday once again, ${config.name}. ✨`}
-            </p>
+            {config.letterOverride && (
+              <button type="button" onClick={handleDownloadLetter} className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-6 py-3 text-white hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors">
+                <Download size={18} aria-hidden="true" />
+                Save the letter as PDF
+              </button>
+            )}
           </div>
           <div className="flex flex-wrap justify-center items-center gap-3 text-xl">
             {(emojiKit.celebration || []).slice(0, 6).map((em, idx) => (

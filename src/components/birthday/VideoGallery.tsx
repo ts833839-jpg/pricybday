@@ -35,7 +35,7 @@ export const VideoGallery = () => {
                 <h2
                     className="font-display text-4xl sm:text-6xl md:text-7xl font-black drop-shadow-xl mb-4 bg-gradient-to-r from-primary via-white to-accent bg-clip-text text-transparent"
                 >
-                    {isFrench
+                    {config.name ? `A video for ${config.name}` : isFrench
                         ? "SOUVENIRS VIDÉO SPÉCIAUX 🎬"
                         : isBengali
                             ? "বিশেষ ভিডিও স্মৃতি 🎬"
@@ -43,7 +43,7 @@ export const VideoGallery = () => {
                                 ? "खास वीडियो यादें 🎬"
                                 : "SPECIAL MEMORIES 🎬"}
                 </h2>
-                <p className="font-display italic text-lg sm:text-xl md:text-2xl text-foreground/70 max-w-2xl mx-auto">
+                {!config.name && <p className="font-display italic text-lg sm:text-xl md:text-2xl text-foreground/70 max-w-2xl mx-auto">
                     {relationship === "partner"
                         ? isFrench
                             ? "« Chaque seconde passée avec toi ressemble à la plus belle des scènes de film. »"
@@ -67,7 +67,7 @@ export const VideoGallery = () => {
                                     : isHindi
                                         ? "“परिवार के साथ साझा किए गए लम्हें ही जीवन की सबसे अनमोल धरोहर हैं।”"
                                         : '"Moments shared with family are the most precious treasures of all."'}
-                </p>
+                </p>}
             </motion.div>
 
             {validVideos.length > 0 ? (

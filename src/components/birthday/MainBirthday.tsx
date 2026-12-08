@@ -253,7 +253,7 @@ export const MainBirthday = () => {
 
       
       {/* Tinder-Style Wishes Deck */}
-      <WishDeck />
+      {config.showWishDeck !== false && <WishDeck />}
 
       {config.showGiftSection && <section className="relative z-20 px-4 pb-20">
         <div className="max-w-6xl mx-auto">

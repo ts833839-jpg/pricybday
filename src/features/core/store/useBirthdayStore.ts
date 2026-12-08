@@ -13,7 +13,6 @@ import {
     type RelationshipType,
     type GenderType,
 } from './relationshipUtils';
-import { normalizeLanguage } from '@/i18n/languageUtils';
 import { normalizeImageUrl } from '@/utils/mediaUtils';
 
 export type { RelationshipType, GenderType };
@@ -26,6 +25,11 @@ export interface BirthdayConfig {
     favoriteEmojis: string[];
     interests: string[];
     customMessage: string;
+    birthdayWishes?: string[];
+    birthdayClosingMessage?: string;
+    cinematicStoryLines?: string[];
+    cinematicPostChatLines?: string[];
+    cinematicFinalLines?: string[];
     birthdayDate: Date | null;
     animationSpeed?: 'slow' | 'moderate' | 'fast';
     animationIntensity?: 'low' | 'medium' | 'high';
@@ -43,6 +47,8 @@ export interface BirthdayConfig {
     showVideoSection?: boolean;
     showFinalSurprise?: boolean;
     showGiftSection?: boolean;
+    showWishDeck?: boolean;
+    showFakeChat?: boolean;
     finalVideoUrl?: string;
     specialMemories?: {
         text: string;
@@ -154,6 +160,11 @@ const envGender: GenderType = normalizeGender(rawGender);
 const envColor = parseEnvString(import.meta.env.VITE_BIRTHDAY_COLOR, import.meta.env.VITE_THEME_COLOR, import.meta.env.VITE_FAVORITE_COLOR) ||
     (envRelationship === 'partner' ? '#FF2A6D' : envRelationship === 'friend' ? '#00D2FF' : '#FF6B6B');
 const envMessage = parseEnvString(import.meta.env.VITE_BIRTHDAY_CUSTOM_MESSAGE, import.meta.env.VITE_CUSTOM_MESSAGE);
+const envBirthdayWishes = parseEnvList(import.meta.env.VITE_BIRTHDAY_WISHES);
+const envBirthdayClosingMessage = parseEnvString(import.meta.env.VITE_BIRTHDAY_CLOSING_MESSAGE);
+const envCinematicStoryLines = parseEnvList(import.meta.env.VITE_BIRTHDAY_STORY_LINES);
+const envCinematicPostChatLines = parseEnvList(import.meta.env.VITE_BIRTHDAY_POST_CHAT_LINES);
+const envCinematicFinalLines = parseEnvList(import.meta.env.VITE_BIRTHDAY_FINAL_LINES);
 const envSenderName = parseEnvString(import.meta.env.VITE_BIRTHDAY_WISHER_NAME, import.meta.env.VITE_WISHER_NAME);
 const envAge = parseEnvNumber(import.meta.env.VITE_BIRTHDAY_AGE, null);
 let envDate: Date | null = null;
@@ -232,6 +243,8 @@ const envShowHeartTree = parseEnvBoolean(import.meta.env.VITE_SHOW_HEART_TREE_SE
 const envShowVideo = parseEnvBoolean(import.meta.env.VITE_SHOW_VIDEO_SECTION, true);
 const envShowFinalSurprise = parseEnvBoolean(import.meta.env.VITE_SHOW_FINAL_SURPRISE, true);
 const envShowGift = parseEnvBoolean(import.meta.env.VITE_SHOW_GIFT_SECTION, true);
+const envShowWishDeck = parseEnvBoolean(import.meta.env.VITE_SHOW_WISH_DECK, true);
+const envShowFakeChat = parseEnvBoolean(import.meta.env.VITE_SHOW_FAKE_CHAT, true);
 const envShowSkipButton = parseEnvBoolean(import.meta.env.VITE_SHOW_SKIP_BUTTON, true);
 const envReducedMotion = import.meta.env.VITE_REDUCED_MOTION !== undefined
     ? parseEnvBoolean(import.meta.env.VITE_REDUCED_MOTION, false)
@@ -239,8 +252,6 @@ const envReducedMotion = import.meta.env.VITE_REDUCED_MOTION !== undefined
 const envSoundEffects = import.meta.env.VITE_SOUND_EFFECTS !== undefined
     ? parseEnvBoolean(import.meta.env.VITE_SOUND_EFFECTS, true)
     : true;
-const rawLanguage = parseEnvString(import.meta.env.VITE_LANGUAGE, import.meta.env.VITE_LANG);
-const envLanguage: 'en' | 'hi' | 'bn' | 'fr' = normalizeLanguage(rawLanguage);
 const envFinalVideo = parseEnvString(import.meta.env.VITE_FINAL_VIDEO_URL);
 const envMemories = import.meta.env.VITE_SPECIAL_MEMORIES
     ? String(import.meta.env.VITE_SPECIAL_MEMORIES).split('|').map((m: string) => {
@@ -332,6 +343,11 @@ export const useBirthdayStore = create<BirthdayStore>((set, get) => ({
         favoriteEmojis: envFavoriteEmojis,
         interests: envItems,
         customMessage: urlOverrides.customMessage !== undefined ? urlOverrides.customMessage : envMessage,
+        birthdayWishes: envBirthdayWishes,
+        birthdayClosingMessage: envBirthdayClosingMessage,
+        cinematicStoryLines: envCinematicStoryLines,
+        cinematicPostChatLines: envCinematicPostChatLines,
+        cinematicFinalLines: envCinematicFinalLines,
         senderName: urlOverrides.senderName !== undefined ? urlOverrides.senderName : envSenderName,
         birthdayDate: envDate,
         animationSpeed: (urlOverrides.animationSpeed || (import.meta.env.VITE_ANIMATION_SPEED as 'slow' | 'moderate' | 'fast')) || null,
@@ -349,10 +365,12 @@ export const useBirthdayStore = create<BirthdayStore>((set, get) => ({
         showVideoSection: envShowVideo,
         showFinalSurprise: envShowFinalSurprise,
         showGiftSection: envShowGift,
+        showWishDeck: envShowWishDeck,
+        showFakeChat: envShowFakeChat,
         showSkipButton: envShowSkipButton,
         reducedMotion: envReducedMotion,
         soundEffectsEnabled: urlOverrides.soundEffectsEnabled !== undefined ? urlOverrides.soundEffectsEnabled : envSoundEffects,
-        language: urlOverrides.language !== undefined ? urlOverrides.language : envLanguage,
+        language: 'en',
         finalVideoUrl: envFinalVideo,
         specialMemories: envMemories,
         familyProfile: envFamilyProfile,

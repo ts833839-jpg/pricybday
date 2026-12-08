@@ -20,7 +20,6 @@ export const PhotoGallery = () => {
     const isMobile = useIsMobile();
     const { config, getAnimationPacing } = useBirthdayStore();
     const { t, isHindi, isBengali, isFrench } = useTranslation();
-    const { relationship } = config;
     const animationPacing = getAnimationPacing();
     const reducedMotion = isReducedMotion || isMobile;
     const transitionDuration = reducedMotion ? 0.9 : animationPacing === 'fast' ? 0.8 : animationPacing === 'slow' ? 1.5 : 1.2;
@@ -35,63 +34,12 @@ export const PhotoGallery = () => {
 
     const photos = useMemo(() => {
         if (validPhotos.length === 0) return [];
-
-        const captions = isFrench ? (relationship === 'partner' ? [
-            "Chaque moment à tes côtés est un cadeau précieux 💖",
-            "Bâtir notre merveilleux avenir ensemble ✨",
-            "Le lieu préféré de mon cœur 🌹"
-        ] : relationship === 'friend' ? [
-            "Des moments légendaires avec le boss 🚀",
-            "Mille souvenirs et des fous rires inoubliables ! 😂",
-            "Reste toujours au sommet, reste toi-même ! 🍻"
-        ] : [
-            "La famille est là où la vie commence ✨",
-            "Chérir chaque sourire et chaque éclat de rire 💖",
-            "Un voyage merveilleux rempli d'amour 🌟"
-        ]) : isBengali ? (relationship === 'partner' ? [
-            "আপনার সাথে কাটানো প্রতিটি মুহূর্ত এক অমূল্য উপহার 💖",
-            "আমাদের সুন্দর ভবিষ্যতের অপূর্ব সূচনা ✨",
-            "আমার হৃদয়ের সবচেয়ে পছন্দের ঠিকানা 🌹"
-        ] : relationship === 'friend' ? [
-            "সেরা বন্ধুর সাথে অবিস্মরণীয় মুহূর্তগুলো 🚀",
-            "একরাশ স্মৃতি আর পাগলামির গল্প! 😂",
-            "চিরকাল এমন দুর্দান্ত আর পাগল থাকিস! 🍻"
-        ] : [
-            "পরিবার সেখানেই যেখানে জীবনের শুরু ✨",
-            "প্রতিটি হাসি পরম যত্নে আগলে রাখা 💖",
-            "ভালোবাসা আর আনন্দের সুন্দর সফর 🌟"
-        ]) : isHindi ? (relationship === 'partner' ? [
-            "आपके साथ बिताया हर पल एक अनमोल तोहफा है 💖",
-            "हमारे सुनहरे भविष्य की खूबसूरत शुरुआत ✨",
-            "मेरे दिल का सबसे पसंदीदा ठिकाना 🌹"
-        ] : relationship === 'friend' ? [
-            "सच्चे यार के साथ बिताए यादगार लम्हे 🚀",
-            "ढेर सारी यादें और पागलपन भरी बातें! 😂",
-            "हमेशा ऐसे ही शानदार रहो! 🍻"
-        ] : [
-            "परिवार वो जगह है जहाँ ज़िंदगी शुरू होती है ✨",
-            "हर एक मुस्कान को सहेज कर रखना 💖",
-            "प्यार और खुशियों से भरा सफर 🌟"
-        ]) : (relationship === 'partner' ? [
-            "Every moment with you is a gift 💖",
-            "Building our beautiful future ✨",
-            "My heart's favorite place 🌹"
-        ] : relationship === 'friend' ? [
-            "Legendary times with the MVP 🚀",
-            "Making memories and bad decisions! 😂",
-            "Stay epic, stay you! 🍻"
-        ] : [
-            "Family is where life begins ✨",
-            "Cherishing every smile 💖",
-            "A journey filled with love 🌟"
-        ]);
-
         return validPhotos.map((src, i) => ({
             src,
             key: `photo-${i}`,
-            caption: config.photoCaptions?.[i] || captions[i % captions.length] || (isFrench ? "Doux souvenir" : isBengali ? "সুন্দর স্মৃতি" : isHindi ? "खूबसूरत याद" : "Beautiful memory"),
+            caption: config.photoCaptions?.[i] || "",
         }));
-    }, [validPhotos, relationship, config.photoCaptions, isHindi, isBengali, isFrench]);
+    }, [validPhotos, config.photoCaptions]);
 
     const x = useMotionValue(0);
     const y = useMotionValue(0);
@@ -257,7 +205,7 @@ export const PhotoGallery = () => {
               ) : (
                 <img
                   src={fallbackUrls[photos[activeIndex].key] || photos[activeIndex].src}
-                  alt={photos[activeIndex].caption}
+                  alt={photos[activeIndex].caption || `Photo ${activeIndex + 1} of ${config.name}`}
                   onLoad={(e) => handleImageLoad(photos[activeIndex].key, e)}
                   onError={() => {
                     const currentSrc = fallbackUrls[photos[activeIndex].key] || photos[activeIndex].src;
@@ -280,9 +228,9 @@ export const PhotoGallery = () => {
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none"/>
               
               <div className="absolute bottom-0 inset-x-0 p-5 sm:p-16 text-center">
-                <p className="font-display text-xl sm:text-4xl md:text-6xl lg:text-7xl font-black text-white italic tracking-tighter drop-shadow-2xl mb-2 sm:mb-4">
+                {photos[activeIndex].caption && <p className="font-display text-xl sm:text-4xl md:text-6xl lg:text-7xl font-black text-white italic tracking-tighter drop-shadow-2xl mb-2 sm:mb-4">
                   {photos[activeIndex].caption}
-                </p>
+                </p>}
                 <span className="text-white/50 text-xs sm:text-sm tracking-[0.3em] uppercase font-bold">
                   {activeIndex + 1} / {photos.length}
                 </span>
@@ -313,10 +261,10 @@ export const PhotoGallery = () => {
         
         {photos.length > 1 && (
           <div className="flex flex-wrap sm:flex-nowrap justify-center mt-8 sm:mt-20 gap-3 sm:gap-8 px-2">
-            {photos.map((photo, i) => (<motion.div key={i} role="button" tabIndex={0} aria-label={`View photo ${i + 1}: ${photo.caption}`} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setActiveIndex(i); } }} onClick={() => setActiveIndex(i)} whileHover={!isMobile ? { scale: 1.15, y: -10, rotate: i % 2 === 0 ? 2 : -2 } : undefined} whileTap={{ scale: 0.9 }} className={`relative cursor-pointer rounded-2xl sm:rounded-3xl overflow-hidden w-16 h-16 sm:w-28 sm:h-28 md:w-40 md:h-40 border-2 sm:border-4 transition-all duration-500 focus:outline-none focus:ring-2 focus:ring-primary ${i === activeIndex ? "border-primary scale-105 sm:scale-110 shadow-[0_12px_30px_rgba(var(--color-primary-rgb,255,107,107),0.4)]" : "border-transparent opacity-40 hover:opacity-100"}`}>
+            {photos.map((photo, i) => (<motion.div key={i} role="button" tabIndex={0} aria-label={`View photo ${i + 1} of ${config.name}`} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setActiveIndex(i); } }} onClick={() => setActiveIndex(i)} whileHover={!isMobile ? { scale: 1.15, y: -10, rotate: i % 2 === 0 ? 2 : -2 } : undefined} whileTap={{ scale: 0.9 }} className={`relative cursor-pointer rounded-2xl sm:rounded-3xl overflow-hidden w-16 h-16 sm:w-28 sm:h-28 md:w-40 md:h-40 border-2 sm:border-4 transition-all duration-500 focus:outline-none focus:ring-2 focus:ring-primary ${i === activeIndex ? "border-primary scale-105 sm:scale-110 shadow-[0_12px_30px_rgba(var(--color-primary-rgb,255,107,107),0.4)]" : "border-transparent opacity-40 hover:opacity-100"}`}>
                 <img
                   src={fallbackUrls[photo.key] || photo.src}
-                  alt={photo.caption || `Celebration photo memory thumbnail ${i + 1}`}
+                  alt={photo.caption || `Photo ${i + 1} of ${config.name}`}
                   loading="lazy"
                   decoding="async"
                   referrerPolicy="no-referrer"
@@ -342,15 +290,15 @@ export const PhotoGallery = () => {
             <motion.div initial={{ scale: 0.7, opacity: 0, rotateX: 20 }} animate={{ scale: 1, opacity: 1, rotateX: 0 }} exit={{ scale: 1.2, opacity: 0 }} className="relative max-w-7xl w-full" onClick={(e) => e.stopPropagation()}>
               <img
                 src={fallbackUrls[photos[lightbox].key] || photos[lightbox].src}
-                alt={photos[lightbox].caption}
+                alt={photos[lightbox].caption || `Photo ${lightbox + 1} of ${config.name}`}
                 decoding="async"
                 referrerPolicy="no-referrer"
                 className="w-full max-h-[82vh] sm:max-h-[85vh] object-contain rounded-3xl sm:rounded-[2.5rem] shadow-[0_100px_200px_-50px_rgba(0,0,0,1)] border border-white/10"
               />
               <div className="text-center mt-4 sm:mt-12">
-                <p className="font-display text-2xl sm:text-4xl md:text-6xl text-white font-black italic tracking-tighter drop-shadow-2xl">
+                {photos[lightbox].caption && <p className="font-display text-2xl sm:text-4xl md:text-6xl text-white font-black italic tracking-tighter drop-shadow-2xl">
                   {photos[lightbox].caption}
-                </p>
+                </p>}
               </div>
               <button aria-label="Close enlarged photo view" onClick={() => setLightbox(null)} className="absolute top-4 right-4 md:-top-12 md:-right-12 w-12 h-12 md:w-20 md:h-20 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/15 flex items-center justify-center text-white text-xl md:text-3xl transition-all shadow-2xl z-50">
                 ✕

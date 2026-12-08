@@ -233,6 +233,9 @@ export const CinematicIntro = ({ onComplete }: CinematicIntroProps) => {
     }, [relationship, gender, isHindi, isBengali, isFrench]);
 
     const postChatLines = useMemo(() => {
+        if (config.cinematicPostChatLines?.length) {
+            return config.cinematicPostChatLines;
+        }
         if (isFrench) {
             if (relationship === 'friend')
                 return [
@@ -319,9 +322,12 @@ export const CinematicIntro = ({ onComplete }: CinematicIntroProps) => {
             "We put our whole hearts into this, just for you...",
             "Let the *celebration begin*! ✨",
         ];
-    }, [relationship, isHindi, isBengali, isFrench]);
+    }, [config.cinematicPostChatLines, relationship, isHindi, isBengali, isFrench]);
 
     const finalLines = useMemo(() => {
+        if (config.cinematicFinalLines?.length) {
+            return config.cinematicFinalLines;
+        }
         if (isFrench) {
             if (relationship === 'partner')
                 return [
@@ -408,9 +414,12 @@ export const CinematicIntro = ({ onComplete }: CinematicIntroProps) => {
             "May your kindness always come back to you *tenfold* ✨",
             "We *love you* so much! 💖"
         ];
-    }, [name, relationship, isHindi, isBengali, isFrench, t]);
+    }, [config.cinematicFinalLines, name, relationship, isHindi, isBengali, isFrench, t]);
 
     const effectiveStoryLines = useMemo(() => {
+        if (config.cinematicStoryLines?.length) {
+            return config.cinematicStoryLines;
+        }
         if (!age) return storyLines;
         const ageLine = isFrench
             ? `Alors que vous célébrez votre *${age}e année* de pure splendeur... ✨`
@@ -420,7 +429,7 @@ export const CinematicIntro = ({ onComplete }: CinematicIntroProps) => {
                     ? `आपके जीवन के *${age}वें खूबसूरत साल* का जश्न मनाते हुए... ✨`
                     : `As you celebrate your *${age}th magical year*... ✨`;
         return [...storyLines.slice(0, -1), ageLine, storyLines[storyLines.length - 1]];
-    }, [age, storyLines, isHindi, isBengali, isFrench]);
+    }, [config.cinematicStoryLines, age, storyLines, isHindi, isBengali, isFrench]);
 
     const primaryColor = favoriteColor || '#FF2A6D';
 
@@ -447,7 +456,7 @@ export const CinematicIntro = ({ onComplete }: CinematicIntroProps) => {
                 if (typeof navigator !== 'undefined' && navigator.vibrate)
                     navigator.vibrate(50);
                 actionsRef.current.playWhoosh();
-                setScene("fake-chat");
+                setScene(config.showFakeChat === false ? "post-chat" : "fake-chat");
             }, effectiveStoryLines.length * lineInterval + 600);
         }
 
@@ -538,7 +547,7 @@ export const CinematicIntro = ({ onComplete }: CinematicIntroProps) => {
             }, endTime + 3500);
         }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [scene, speedMultiplier, effectiveStoryLines.length, postChatLines.length, finalLines.length, clearTimers, addTimer]);
+    }, [scene, speedMultiplier, effectiveStoryLines.length, postChatLines.length, finalLines.length, config.showFakeChat, clearTimers, addTimer]);
 
     const handleChatComplete = useCallback(() => {
         actionsRef.current.playWhoosh();
